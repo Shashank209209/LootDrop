@@ -1,30 +1,34 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
-import { mockApi } from './fixtures.js';
+import { expect, test, type Page } from '@playwright/test';
+import { fixtureEmail, fixturePassword, mockApi } from './fixtures.js';
 import { openScreen, screens, viewports } from './screens.js';
+
+async function expectAccessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations
+      .filter(
+        ({ impact, id }) =>
+          impact === 'serious' || impact === 'critical' || id === 'color-contrast',
+      )
+      .map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(({ target }) => target) })),
+  ).toEqual([]);
+}
 
 for (const screen of screens) {
   test(`${screen.name} passes accessibility checks`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
     const main = await openScreen(page, screen);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(
-      violations
-        .filter(
-          ({ impact, id }) =>
-            impact === 'serious' || impact === 'critical' || id === 'color-contrast',
-        )
-        .map(({ id, impact, nodes }) => ({
-          id,
-          impact,
-          targets: nodes.map(({ target }) => target),
-        })),
-    ).toEqual([]);
+    await expectAccessible(page);
     await expect(page.getByRole('main')).toHaveCount(1);
     await expect(main.getByRole('heading', { level: 1 })).toHaveCount(1);
     const levels = await main
       .getByRole('heading')
       .evaluateAll((elements) => elements.map((element) => Number(element.tagName.slice(1))));
     expect(levels.filter((level, index) => level > (levels[index - 1] ?? 0) + 1)).toEqual([]);
+    await page.getByRole('button', { name: 'Dark mode' }).click();
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+    await expectAccessible(page);
   });
 
   for (const width of viewports) {
@@ -64,16 +68,16 @@ for (const screen of screens) {
   }
 }
 
-test('landing page follows the system theme and remembers an accessible dark mode override', async ({
+test('theme follows the system and persists across sign-in, navigation, and reloads', async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await mockApi(page);
   await page.goto('/');
   const toggle = page.getByRole('button', { name: 'Dark mode' });
-  const shell = page.locator('.landing-shell');
-  await expect(shell.locator('.landing-hero')).toHaveCSS('display', 'grid');
-  await expect(shell.locator('.landing-visual img')).toHaveJSProperty('naturalWidth', 1200);
+  const shell = page.locator('html');
+  await expect(page.locator('.landing-hero')).toHaveCSS('display', 'grid');
+  await expect(page.locator('.landing-visual img')).toHaveJSProperty('naturalWidth', 1200);
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(shell).toHaveCSS('color-scheme', 'dark');
   await toggle.click();
@@ -88,12 +92,21 @@ test('landing page follows the system theme and remembers an accessible dark mod
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(shell).toHaveCSS('color-scheme', 'dark');
   await expect(page.getByRole('contentinfo')).toHaveCSS('background-color', 'rgb(23, 23, 21)');
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(
-    violations.filter(
-      ({ impact, id }) => impact === 'serious' || impact === 'critical' || id === 'color-contrast',
-    ),
-  ).toEqual([]);
+  await page.getByRole('link', { name: 'Log in' }).click();
+  await expect(page.locator('.auth-card')).toHaveCSS('background-color', 'rgb(33, 31, 28)');
+  await page.getByLabel('Email address').fill(fixtureEmail);
+  await page.getByLabel('Password', { exact: true }).fill(fixturePassword);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome back, Demo Player' })).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(23, 23, 21)');
+  await page.getByRole('link', { name: 'Wishlist' }).click();
+  await expect(page.getByRole('heading', { name: 'My wishlist' })).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await page.getByRole('link', { name: 'Alerts' }).click();
+  await expect(page.getByRole('heading', { name: 'Price alerts' })).toBeVisible();
+  await expect(shell).toHaveCSS('color-scheme', 'light');
 });
 
 test('keyboard focus, autocomplete, and the alert dialog', async ({ page }) => {
@@ -102,6 +115,9 @@ test('keyboard focus, autocomplete, and the alert dialog', async ({ page }) => {
   await page.goto('/');
   const search = page.getByRole('combobox', { name: 'Search games' });
   await expect(search).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Dark mode' })).toBeFocused();
+  await page.getByRole('button', { name: 'Log out' }).focus();
   await page.keyboard.press('Tab');
   await expect(search).toBeFocused();
   await expect(search).toHaveCSS('outline-width', '3px');

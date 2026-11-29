@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams, Link } from 'react-router-dom';
-import { AccountMenu } from './AccountMenu.js';
 import {
   getNotifications,
   markAllNotificationsRead,
@@ -44,7 +43,6 @@ export function NotificationsPage() {
             <p className="eyebrow">LootDrop</p>
             <h1>Notifications</h1>
           </div>
-          <AccountMenu />
         </header>
         {query.isPending ? (
           <p role="status" className="request-state">

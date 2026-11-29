@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { getGame, getPriceHistory, ApiError } from '../lib/api-client.js';
-import { AccountMenu } from './AccountMenu.js';
 import { PriceHistoryChart } from './PriceHistoryChart.js';
 import { WishlistButton } from './WishlistButton.js';
 import { SetAlertButton } from './SetAlertButton.js';
@@ -141,7 +140,6 @@ export function GameDetailPage() {
           <Link className="back-link" to={backTarget}>
             ← Back to deals
           </Link>
-          <AccountMenu />
         </header>
         <header className="game-detail-header">
           <GameCover title={title} url={coverUrl} detail />

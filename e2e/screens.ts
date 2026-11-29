@@ -19,14 +19,14 @@ export const screens = [
     name: 'login',
     path: '/login',
     title: 'Log in',
-    heading: 'Track the best game deals before everyone else.',
+    heading: 'Welcome back.',
     guest: true,
   },
   {
     name: 'register',
     path: '/register',
     title: 'Register',
-    heading: 'Track the best game deals before everyone else.',
+    heading: 'Create your account.',
     guest: true,
   },
   {

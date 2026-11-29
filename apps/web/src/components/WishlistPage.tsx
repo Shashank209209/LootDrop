@@ -1,6 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AccountMenu } from './AccountMenu.js';
 import { WishlistButton } from './WishlistButton.js';
 import { getWishlist } from '../lib/api-client.js';
 import { SetAlertButton } from './SetAlertButton.js';
@@ -31,7 +30,6 @@ export function WishlistPage() {
             <p className="eyebrow">LootDrop</p>
             <h1>My wishlist</h1>
           </div>
-          <AccountMenu />
         </header>
 
         {query.isPending ? (

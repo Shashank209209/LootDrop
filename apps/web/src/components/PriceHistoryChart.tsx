@@ -12,12 +12,12 @@ import type { CurrencyRates, DisplayCurrency, PriceHistoryResponse } from '@loot
 import { convertPrice, formatCurrency } from '../lib/currency.js';
 
 const lineStyles = [
-  { color: '#155e75', dash: '' },
-  { color: '#7c2d12', dash: '7 3' },
-  { color: '#4c1d95', dash: '2 3' },
-  { color: '#166534', dash: '9 3 2 3' },
-  { color: '#9f1239', dash: '5 2' },
-  { color: '#334155', dash: '1 3' },
+  { color: 'var(--chart-1)', dash: '' },
+  { color: 'var(--chart-2)', dash: '7 3' },
+  { color: 'var(--chart-3)', dash: '2 3' },
+  { color: 'var(--chart-4)', dash: '9 3 2 3' },
+  { color: 'var(--chart-5)', dash: '5 2' },
+  { color: 'var(--chart-6)', dash: '1 3' },
 ];
 
 type Props = {
@@ -90,17 +90,25 @@ export function PriceHistoryChart({ history, displayCurrency = 'USD', rates }: P
             >
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={data} margin={{ top: 12, right: 12, bottom: 8, left: 8 }}>
-                  <CartesianGrid stroke="#d4d4d8" strokeDasharray="3 3" />
+                  <CartesianGrid stroke="var(--line)" strokeDasharray="3 3" />
                   <XAxis
                     dataKey="capturedAt"
+                    stroke="var(--muted)"
                     tickFormatter={(value: string) => new Date(value).toLocaleDateString()}
                     minTickGap={24}
                   />
                   <YAxis
+                    stroke="var(--muted)"
                     width={chartCurrency === 'INR' ? 96 : 76}
                     tickFormatter={(value: number) => formatCurrency(value, chartCurrency)}
                   />
                   <Tooltip<number, string>
+                    contentStyle={{
+                      background: 'var(--surface)',
+                      borderColor: 'var(--control-line)',
+                      borderRadius: 8,
+                    }}
+                    cursor={{ stroke: 'var(--control-line)' }}
                     labelFormatter={(value) => new Date(String(value)).toLocaleString()}
                     formatter={(value, name, item) => {
                       const original: unknown = item.payload?.['original:' + String(item.dataKey)];
@@ -119,12 +127,12 @@ export function PriceHistoryChart({ history, displayCurrency = 'USD', rates }: P
                   />
                   <ReferenceLine
                     y={price(lowestPrice)}
-                    stroke="#b91c1c"
+                    stroke="var(--danger)"
                     strokeDasharray="6 4"
                     label={{
                       value: `Lowest ${formatPrice(price(lowestPrice))}`,
                       position: 'insideTopRight',
-                      fill: '#991b1b',
+                      fill: 'var(--danger)',
                     }}
                   />
                   {currencyListings.map((entry, index) => {

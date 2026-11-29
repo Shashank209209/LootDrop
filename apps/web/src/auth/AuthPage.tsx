@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { loginRequestSchema, registerRequestSchema } from '@lootdrop/contracts';
+import controllerArt from '../assets/landing-controller.webp';
 import { useAuth } from './AuthProvider.js';
 import { ApiError, login, registerAccount } from '../lib/api-client.js';
 
@@ -97,26 +98,25 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   return (
     <main className="auth-shell">
       <div className="auth-panel">
-        <div className="auth-copy">
-          <p className="eyebrow">LootDrop</p>
-          <h1>Track the best game deals before everyone else.</h1>
-          <p className="auth-subtitle">
-            Sign in to save games and discover new titles, price drops, and gaming bargains.
-          </p>
-          <ul className="feature-list">
-            <li>Live deal tracking</li>
-            <li>Smart game search</li>
-            <li>Your personal wishlist</li>
-          </ul>
-        </div>
-
         <div className="auth-card">
+          <h1>{mode === 'login' ? 'Welcome back.' : 'Create your account.'}</h1>
+          <p className="auth-subtitle">
+            {mode === 'login'
+              ? 'Log in to your wishlist, saved alerts, and the game catalog.'
+              : 'Save games to your wishlist and get notified when prices drop.'}
+          </p>
           <div className="auth-toggle">
-            <Link className={mode === 'login' ? 'active' : ''} to="/login" state={location.state}>
+            <Link
+              className={mode === 'login' ? 'active' : ''}
+              aria-current={mode === 'login' ? 'page' : undefined}
+              to="/login"
+              state={location.state}
+            >
               Log in
             </Link>
             <Link
               className={mode === 'register' ? 'active' : ''}
+              aria-current={mode === 'register' ? 'page' : undefined}
               to="/register"
               state={location.state}
             >
@@ -204,6 +204,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             </button>
             {mode === 'login' ? <Link to="/forgot-password">Forgot your password?</Link> : null}
           </form>
+        </div>
+        <div className="auth-art" aria-hidden="true">
+          <img src={controllerArt} alt="" width="1200" height="900" />
         </div>
       </div>
     </main>

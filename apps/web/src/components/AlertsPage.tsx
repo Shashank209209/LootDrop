@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { AlertResponse, AlertsResponse } from '@lootdrop/contracts';
-import { AccountMenu } from './AccountMenu.js';
 import { AlertDialog } from './AlertDialog.js';
 import { deleteAlert, getAlerts, updateAlert } from '../lib/api-client.js';
 
@@ -97,7 +96,6 @@ export function AlertsPage() {
             <p className="eyebrow">LootDrop</p>
             <h1>Price alerts</h1>
           </div>
-          <AccountMenu />
         </header>
         {query.isPending ? (
           <p role="status" className="request-state">

@@ -4,7 +4,7 @@ import { Link, Navigate, Route, Routes, useLocation, useSearchParams } from 'rea
 import { dealSortOptions } from '@lootdrop/contracts';
 import { AuthProvider, useAuth } from './auth/AuthProvider.js';
 import { EmailVerificationNotice } from './auth/EmailVerificationNotice.js';
-import { AccountMenu } from './components/AccountMenu.js';
+import { SiteHeader } from './components/SiteHeader.js';
 import { CurrencyProvider, useCurrency } from './components/CurrencyProvider.js';
 import { CuratedDealSection } from './components/CuratedDealSection.js';
 import { DealCard } from './components/DealCard.js';
@@ -229,12 +229,10 @@ function Dashboard({
       <div className="page-inner">
         <header className="topbar">
           <div>
-            <p className="eyebrow">LootDrop</p>
             <h1>Welcome back, {displayName}</h1>
           </div>
           <div className="topbar-actions">
             <GameAutocomplete />
-            <AccountMenu />
           </div>
         </header>
 
@@ -249,7 +247,7 @@ function Dashboard({
             <input
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search game titles..."
+              placeholder="Filter the catalog by title"
               aria-label="Search deals"
               maxLength={100}
             />
@@ -611,6 +609,7 @@ export default function AppRouter() {
   return (
     <AuthProvider>
       <CurrencyProvider>
+        <SiteHeader />
         <Suspense
           fallback={
             <main className="page-shell">
@@ -623,9 +622,6 @@ export default function AppRouter() {
           <AppRoutes />
         </Suspense>
         <footer className="site-footer">
-          <Link to="/" aria-label="LootDrop home">
-            LootDrop
-          </Link>
           <p className="currency-footnote">
             Prices in INR and EUR are approximate conversions of USD store prices. Stores may charge
             different regional prices. Reference rates from the{' '}
