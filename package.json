@@ -29,13 +29,13 @@
     "test": "npm run build --workspace=@lootdrop/contracts && npm run test --workspaces --if-present"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.17.0",
     "@playwright/test": "^1.65.1",
     "eslint": "^10.15.0",
     "globals": "^15.14.0",
     "prettier": "^3.10.1",
     "typescript": "^5.7.2",
-    "typescript-eslint": "^8.18.0"
+    "typescript-eslint": "^8.74.0"
   }
 }
