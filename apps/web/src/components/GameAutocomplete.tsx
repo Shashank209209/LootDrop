@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { searchGames } from '../lib/api-client.js';
-import { DisplayPrice } from './DisplayPrice.js';
+import { IndiaOfferPrice } from './IndiaOffer.js';
+import { useRegionalOffers } from '../hooks/useRegionalOffers.js';
 
 export function GameAutocomplete() {
   const [input, setInput] = useState('');
@@ -34,6 +35,7 @@ export function GameAutocomplete() {
     retry: false,
   });
   const results = resultsQuery.data?.data ?? [];
+  const regional = useRegionalOffers(open ? results.map((game) => game.id) : []);
 
   const selectGame = (slug: string) => {
     setOpen(false);
@@ -92,23 +94,28 @@ export function GameAutocomplete() {
             <p role="status">No games found.</p>
           ) : (
             <ul id="game-search-results" role="listbox" aria-label="Game search results">
-              {results.map((game, index) => (
-                <li
-                  id={`game-search-option-${index}`}
-                  key={game.id}
-                  role="option"
-                  aria-selected={index === activeIndex}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => selectGame(game.slug)}
-                >
-                  <span>{game.title}</span>
-                  {game.bestPrice !== null && game.currency ? (
-                    <span>
-                      <DisplayPrice amount={game.bestPrice} original={game.currency} />
-                    </span>
-                  ) : null}
-                </li>
-              ))}
+              {results.map((game, index) => {
+                const best = regional.data?.get(game.id)?.[0];
+                return (
+                  <li
+                    id={`game-search-option-${index}`}
+                    key={game.id}
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => selectGame(game.slug)}
+                  >
+                    <span>{game.title}</span>
+                    {best ? (
+                      <IndiaOfferPrice offer={best} />
+                    ) : (
+                      <span>
+                        {regional.isFetching ? 'Checking India price…' : 'India price unavailable'}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

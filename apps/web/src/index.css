@@ -1581,6 +1581,26 @@ img {
   text-align: left;
 }
 
+.india-offer-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.india-offer-list time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.india-offer-list a {
+  color: var(--accent);
+  font-weight: 750;
+  text-decoration: underline;
+}
+
 .store-table th,
 .store-table td {
   padding: 0.8rem;

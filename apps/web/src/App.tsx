@@ -5,6 +5,7 @@ import { dealSortOptions } from '@lootdrop/contracts';
 import { AuthProvider, useAuth } from './auth/AuthProvider.js';
 import { EmailVerificationNotice } from './auth/EmailVerificationNotice.js';
 import { SiteHeader } from './components/SiteHeader.js';
+import { useRegionalOffers } from './hooks/useRegionalOffers.js';
 import { CurrencyProvider, useCurrency } from './components/CurrencyProvider.js';
 import { CuratedDealSection } from './components/CuratedDealSection.js';
 import { DealCard } from './components/DealCard.js';
@@ -218,6 +219,7 @@ function Dashboard({
   };
 
   const deals = dealsQuery.data?.data ?? [];
+  const regional = useRegionalOffers(searchQuery ? deals.map((deal) => deal.gameId) : []);
   const pagination = dealsQuery.data?.pagination;
   const genres = genresQuery.data?.data ?? [];
   const platforms = platformsQuery.data?.data ?? [];
@@ -345,6 +347,9 @@ function Dashboard({
             </select>
           </label>
         </section>
+        <p className="currency-notice">
+          Catalog filters use tracked USD listings. Title searches also check for India prices.
+        </p>
 
         <div className="curated-sections">
           <CuratedDealSection
@@ -452,7 +457,12 @@ function Dashboard({
               <>
                 <div className="deal-grid">
                   {deals.map((deal) => (
-                    <DealCard key={deal.id} deal={deal} returnTo={returnTo} />
+                    <DealCard
+                      key={deal.id}
+                      deal={deal}
+                      returnTo={returnTo}
+                      indiaOffer={regional.data?.get(deal.gameId)?.[0]}
+                    />
                   ))}
                 </div>
                 <nav className="pagination-controls" aria-label="Deal pages">

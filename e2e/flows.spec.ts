@@ -33,9 +33,14 @@ test('filters and pages deals, uses keyboard search, and shows approximate chart
   const search = page.getByRole('combobox', { name: 'Search games' });
   await search.fill('cel');
   await expect(page.getByRole('option', { name: /Celeste/ })).toBeVisible();
+  await expect(page.getByRole('option', { name: /Celeste.*₹299.00/ })).toBeVisible();
   await search.press('ArrowDown');
   await search.press('Enter');
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'View deal', exact: true })).toHaveAttribute(
+    'href',
+    'https://store.steampowered.com/app/504230/',
+  );
   const history = page.waitForResponse((response) =>
     response.url().includes('price-history?range=30d'),
   );

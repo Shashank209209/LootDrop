@@ -1,4 +1,8 @@
-import { preferenceSchema, ratesResponseSchema } from '@lootdrop/contracts';
+import {
+  preferenceSchema,
+  ratesResponseSchema,
+  regionalOffersResponseSchema,
+} from '@lootdrop/contracts';
 import type {
   AuthSessionResponse,
   AuthUser,
@@ -165,6 +169,14 @@ async function authenticatedJson<T>(
 
 async function publicJson<T>(path: string, init: RequestInit = {}): Promise<T> {
   return responseJson(await authRequest(path, init));
+}
+
+export async function getRegionalOffers(gameIds: string[], signal?: AbortSignal) {
+  const body = await publicJson<unknown>('/games/regional-offers', {
+    ...jsonBody({ gameIds }),
+    ...(signal ? { signal } : {}),
+  });
+  return regionalOffersResponseSchema.parse(body);
 }
 
 function jsonBody(value: unknown): RequestInit {

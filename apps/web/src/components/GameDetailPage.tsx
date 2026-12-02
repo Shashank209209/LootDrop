@@ -8,6 +8,8 @@ import { SetAlertButton } from './SetAlertButton.js';
 import { GameCover, GameDescription, MetadataTags, RawgAttribution } from './GameMedia.js';
 import { DisplayPrice } from './DisplayPrice.js';
 import { useCurrency } from './CurrencyProvider.js';
+import { useRegionalOffers } from '../hooks/useRegionalOffers.js';
+import { IndiaOfferPrice, IndiaDealLink } from './IndiaOffer.js';
 
 const historyRanges = ['30d', '90d', '1y', 'all'] as const;
 const releaseDateFormat = new Intl.DateTimeFormat(undefined, {
@@ -46,6 +48,8 @@ export function GameDetailPage() {
   });
 
   const game = gameQuery.data?.data;
+  const regionalQuery = useRegionalOffers(game ? [game.game.id] : []);
+  const offers = game ? (regionalQuery.data?.get(game.game.id) ?? []) : [];
   const pageTitle =
     game?.game.title ?? (isNotFound(gameQuery.error) ? 'Game not found' : 'Game details');
   useEffect(() => {
@@ -171,7 +175,7 @@ export function GameDetailPage() {
             </p>
             {bestListing ? (
               <p>
-                Best price{' '}
+                Best tracked price ({bestListing.currency}){' '}
                 <DisplayPrice amount={bestListing.currentPrice} original={bestListing.currency} />
               </p>
             ) : null}
@@ -184,6 +188,34 @@ export function GameDetailPage() {
             />
           </div>
         </header>
+        <section className="detail-panel" aria-labelledby="india-offers-title">
+          <div className="panel-header">
+            <h2 id="india-offers-title">India store prices</h2>
+          </div>
+          {regionalQuery.isFetching && offers.length === 0 ? (
+            <p role="status">Checking India prices…</p>
+          ) : offers.length === 0 ? (
+            <p>India price unavailable for this edition.</p>
+          ) : (
+            <ul className="india-offer-list">
+              {offers.map((offer, index) => (
+                <li key={offer.url}>
+                  <div>
+                    <strong>{offer.store}</strong>
+                    {index === 0 ? (
+                      <span className="cheapest-label">Lowest verified India price</span>
+                    ) : null}
+                  </div>
+                  <IndiaOfferPrice offer={offer} />
+                  <time dateTime={offer.checkedAt}>
+                    Checked {new Date(offer.checkedAt).toLocaleString()}
+                  </time>
+                  {index === 0 ? <IndiaDealLink offer={offer} slug={slug} /> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         <section className="detail-panel game-metadata" aria-label="Game metadata">
           {genres?.length ? (
             <div>
@@ -215,7 +247,7 @@ export function GameDetailPage() {
 
         <section className="detail-panel" aria-labelledby="store-comparison-title">
           <div className="panel-header">
-            <h2 id="store-comparison-title">Store comparison</h2>
+            <h2 id="store-comparison-title">Tracked store listings</h2>
             <label>
               Sort listings
               <select
@@ -228,6 +260,9 @@ export function GameDetailPage() {
               </select>
             </label>
           </div>
+          <p className="currency-notice">
+            These snapshots use the source currency. Converted amounts are estimates.
+          </p>
           {listings.length === 0 ? (
             <p>No active store listings are available for this game.</p>
           ) : (
@@ -240,7 +275,6 @@ export function GameDetailPage() {
                     <th scope="col">Regular price</th>
                     <th scope="col">Discount</th>
                     <th scope="col">Last checked</th>
-                    <th scope="col">Deal</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -269,11 +303,6 @@ export function GameDetailPage() {
                         {listing.discountPercent === null ? '—' : `${listing.discountPercent}%`}
                       </td>
                       <td>{new Date(listing.lastCheckedAt).toLocaleString()}</td>
-                      <td>
-                        <a href={listing.dealUrl} target="_blank" rel="noopener noreferrer">
-                          View deal
-                        </a>
-                      </td>
                     </tr>
                   ))}
                 </tbody>

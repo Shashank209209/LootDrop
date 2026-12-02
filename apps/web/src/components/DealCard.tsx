@@ -1,17 +1,20 @@
 import { Link } from 'react-router-dom';
-import type { DealResponse } from '@lootdrop/contracts';
+import type { DealResponse, RegionalOffer } from '@lootdrop/contracts';
 import { WishlistButton } from './WishlistButton.js';
 import { GameCover, MetadataTags } from './GameMedia.js';
 import { DisplayPrice } from './DisplayPrice.js';
+import { IndiaDealLink, IndiaOfferPrice } from './IndiaOffer.js';
 
 export function DealCard({
   deal,
   returnTo = '/',
   lowestRecordedPrice,
+  indiaOffer,
 }: {
   deal: DealResponse;
   returnTo?: string;
   lowestRecordedPrice?: number;
+  indiaOffer?: RegionalOffer | undefined;
 }) {
   return (
     <article className="deal-card">
@@ -19,7 +22,7 @@ export function DealCard({
       <div className="deal-body">
         <div className="deal-header">
           <div>
-            <p className="deal-store">{deal.store.name}</p>
+            <p className="deal-store">Tracked listing · {deal.store.name}</p>
             <h3>
               <Link
                 to={`/games/${encodeURIComponent(deal.gameSlug)}`}
@@ -30,7 +33,7 @@ export function DealCard({
               </Link>
             </h3>
           </div>
-          {deal.discountPercent !== null ? (
+          {!indiaOffer && deal.discountPercent !== null ? (
             <span className={`badge ${deal.isOnSale ? 'sale' : ''}`}>
               {deal.isOnSale ? `${deal.discountPercent}% off` : 'Regular'}
             </span>
@@ -46,28 +49,42 @@ export function DealCard({
             ) : null}
           </div>
         ) : null}
-        <div className="deal-meta-line">
-          <span>{deal.isOnSale ? 'On sale' : 'Regular price'}</span>
-          <span>Checked {new Date(deal.lastCheckedAt).toLocaleString()}</span>
-        </div>
+        {!indiaOffer ? (
+          <div className="deal-meta-line">
+            <span>{deal.isOnSale ? 'On sale' : 'Regular price'}</span>
+            <span>Checked {new Date(deal.lastCheckedAt).toLocaleString()}</span>
+          </div>
+        ) : null}
         {lowestRecordedPrice !== undefined ? (
           <p className="record-low-label">
             Historical low <DisplayPrice amount={lowestRecordedPrice} original={deal.currency} />
           </p>
         ) : null}
-        <div className="price-row">
-          <strong>
-            <DisplayPrice amount={deal.currentPrice} original={deal.currency} />
-          </strong>
-          {deal.regularPrice !== null && deal.regularPrice !== deal.currentPrice ? (
-            <span>
-              <DisplayPrice amount={deal.regularPrice} original={deal.currency} />
-            </span>
-          ) : null}
-        </div>
-        <a href={deal.dealUrl} target="_blank" rel="noopener noreferrer">
-          View deal
-        </a>
+        {indiaOffer ? (
+          <div>
+            <p className="deal-meta-line">
+              {indiaOffer.store} · India · Checked {new Date(indiaOffer.checkedAt).toLocaleString()}
+            </p>
+            <div className="price-row">
+              <IndiaOfferPrice offer={indiaOffer} />
+            </div>
+          </div>
+        ) : (
+          <div>
+            <p className="deal-meta-line">Tracked price ({deal.currency})</p>
+            <div className="price-row">
+              <strong>
+                <DisplayPrice amount={deal.currentPrice} original={deal.currency} />
+              </strong>
+              {deal.regularPrice !== null && deal.regularPrice !== deal.currentPrice ? (
+                <span>
+                  <DisplayPrice amount={deal.regularPrice} original={deal.currency} />
+                </span>
+              ) : null}
+            </div>
+          </div>
+        )}
+        <IndiaDealLink offer={indiaOffer} slug={deal.gameSlug} returnTo={returnTo} />
       </div>
     </article>
   );

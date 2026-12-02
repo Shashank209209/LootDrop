@@ -141,6 +141,25 @@ export async function mockApi(
       return send({ data: [deal], pagination: pagination(index, 21, 2) });
     }
     if (path.startsWith('/deals/')) return send({ data: [] });
+    if (path === '/games/regional-offers')
+      return send({
+        country: 'IN',
+        games: [
+          {
+            gameId,
+            offers: [
+              {
+                store: 'Steam',
+                price: 299,
+                regularPrice: 799,
+                currency: 'INR',
+                url: 'https://store.steampowered.com/app/504230/',
+                checkedAt,
+              },
+            ],
+          },
+        ],
+      });
     if (path === '/games/search')
       return send({
         data: [{ ...game, bestPrice: 4.99, currency: 'USD', bestDiscountPercent: 75 }],

@@ -1,6 +1,6 @@
 # LootDrop
 
-LootDrop tracks PC game discounts from CheapShark, enriches matching games with RAWG metadata, and lets players compare listings, review price history, and set alerts. It preserves original store prices and uses ECB reference rates from Frankfurter to show approximate INR and EUR amounts in the browser.
+LootDrop tracks PC game listings from CheapShark, enriches matching games with RAWG metadata, and lets players compare prices, review price history, and set alerts. India is the shopping market for current offers. Search, game details, and wishlists check for INR offers from Steam when the app ID and edition match. **View deal** uses the lowest verified regional offer and opens that retailer. Games without a verified offer show **India price unavailable** on the game page. Tracked listings, price history, filters, and alerts still use their original feed prices. ECB reference rates from Frankfurter provide approximate conversions for those tracked prices.
 
 ## Features
 

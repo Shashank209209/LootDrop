@@ -33,6 +33,7 @@ import {
   getNotifications,
   getUnreadNotificationCount,
   getPriceHistory,
+  getRegionalOffers,
   getStores,
   getTaxonomy,
   getWishlist,
@@ -69,6 +70,7 @@ vi.mock('./lib/api-client.js', async (importOriginal) => {
     getGame: vi.fn(),
     getMe: vi.fn(),
     getRates: vi.fn(),
+    getRegionalOffers: vi.fn(),
     saveCurrencyPreference: vi.fn(),
     getPriceHistory: vi.fn(),
     restoreSession: vi.fn(),
@@ -336,6 +338,7 @@ beforeEach(() => {
     preferredCurrency,
   }));
   vi.mocked(getDeals).mockResolvedValue(dealsResponse());
+  vi.mocked(getRegionalOffers).mockResolvedValue({ country: 'IN', games: [] });
   vi.mocked(getAlerts).mockResolvedValue(alertsResponse);
   vi.mocked(getStores).mockResolvedValue({ data: [steam] });
   vi.mocked(getTaxonomy).mockResolvedValue({ data: [] });
@@ -486,9 +489,10 @@ describe('live deals dashboard', () => {
 
     expect(await screen.findByRole('heading', { name: 'Celeste' })).toBeTruthy();
     expect(screen.getByRole('article').textContent).toContain('Steam');
-    expect(screen.getByRole('link', { name: 'View deal' }).getAttribute('href')).toBe(
-      'https://example.com/deal',
+    expect(screen.getByRole('link', { name: 'Compare India prices' }).getAttribute('href')).toBe(
+      '/games/celeste',
     );
+    expect(screen.queryByRole('link', { name: 'View deal' })).toBeNull();
   });
 
   it('shows a loading state while the deals request is pending', async () => {
@@ -723,6 +727,27 @@ describe('live deals dashboard', () => {
   });
 
   it('renders game details, highlights the cheapest listing, and sorts the store table', async () => {
+    const steamUrl = 'https://store.steampowered.com/app/504230/';
+    const offer = {
+      store: 'Steam',
+      price: 299,
+      regularPrice: 799,
+      currency: 'INR' as const,
+      url: steamUrl,
+      checkedAt: '2026-12-02T12:00:00.000Z',
+    };
+    vi.mocked(getRegionalOffers).mockResolvedValue({
+      country: 'IN',
+      games: [
+        {
+          gameId: gameDetail.data.game.id,
+          offers: [
+            offer,
+            { ...offer, price: 399, store: 'GOG', url: 'https://www.gog.com/en/game/celeste' },
+          ],
+        },
+      ],
+    });
     const { user } = renderDashboard('/games/celeste');
     await logIn(user);
 
@@ -731,7 +756,12 @@ describe('live deals dashboard', () => {
     const rows = table.querySelectorAll('tbody tr');
     expect(rows[0]?.textContent).toContain('Steam');
     expect(rows[0]?.className).toContain('cheapest-listing');
-    expect(table.querySelector('a')?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(table.querySelector('a')).toBeNull();
+    const retailer = await screen.findByRole('link', { name: 'View deal' });
+    expect(retailer.getAttribute('href')).toBe(steamUrl);
+    expect(retailer.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(screen.getAllByRole('link', { name: 'View deal' })).toHaveLength(1);
+    expect(screen.getByText('₹299.00')).toBeTruthy();
 
     await user.selectOptions(
       screen.getByRole('combobox', { name: 'Sort store listings' }),

@@ -22,6 +22,26 @@ export const gameSearchResponseSchema = z.object({
 
 export const gameSlugSchema = z.string().min(1).max(320);
 
+export const regionalOfferRequestSchema = z
+  .object({ gameIds: z.array(z.string().uuid()).min(1).max(20) })
+  .strict();
+
+export const regionalOfferSchema = z.object({
+  store: z.string().min(1),
+  price: z.number().nonnegative(),
+  regularPrice: z.number().nonnegative(),
+  currency: z.literal('INR'),
+  url: z.string().url().startsWith('https://'),
+  checkedAt: z.string().datetime(),
+});
+
+export const regionalOffersResponseSchema = z.object({
+  country: z.literal('IN'),
+  games: z.array(z.object({ gameId: z.string().uuid(), offers: z.array(regionalOfferSchema) })),
+});
+
+export type RegionalOffer = z.infer<typeof regionalOfferSchema>;
+
 export const gameListingSchema = z.object({
   id: z.string(),
   store: z.object({ id: z.string(), name: z.string(), slug: z.string() }),

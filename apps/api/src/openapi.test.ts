@@ -28,6 +28,7 @@ describe('OpenAPI document', () => {
         '/api/v1/deals/free',
         '/api/v1/deals/historical-lows',
         '/api/v1/games/search',
+        '/api/v1/games/regional-offers',
         '/api/v1/games/{slug}',
         '/api/v1/games/{slug}/price-history',
         '/api/v1/genres',

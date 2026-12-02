@@ -18,6 +18,8 @@ import {
   gameSearchQuerySchema,
   gameSearchResponseSchema,
   gameSlugSchema,
+  regionalOfferRequestSchema,
+  regionalOffersResponseSchema,
   historicalLowsQuerySchema,
   historicalLowsResponseSchema,
   loginRequestSchema,
@@ -122,6 +124,17 @@ registry.registerPath({
   responses: {
     200: response(gameSearchResponseSchema, 'Matching games, up to 8'),
     400: response(errorSchema, 'Invalid search query'),
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/games/regional-offers',
+  summary: 'Find verified Indian store prices for tracked games',
+  request: { body: { content: { 'application/json': { schema: regionalOfferRequestSchema } } } },
+  responses: {
+    200: response(regionalOffersResponseSchema, 'Regional offers sorted by INR price'),
+    400: response(errorSchema, 'Invalid game IDs'),
   },
 });
 registry.registerPath({
