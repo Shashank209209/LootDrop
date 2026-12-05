@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { dealsQuerySchema, type DealsQuery } from '@lootdrop/contracts';
 import { Router, type Request, type Response } from 'express';
+import { catalogSearchTitle } from './catalog-search.js';
 import { dealSelect, serializeDeal } from './deal-serialization.js';
 
 type DealsDatabase = Pick<PrismaClient, '$transaction' | 'store' | 'storeListing'>;
@@ -88,7 +89,7 @@ function listingWhere(query: DealsQuery): Prisma.StoreListingWhereInput {
           },
         }
       : undefined;
-  const escapedSearch = query.q?.replace(/[\\%_]/g, '\\$&');
+  const escapedSearch = query.q ? catalogSearchTitle(query.q).replace(/[\\%_]/g, '\\$&') : '';
   const game: Prisma.GameWhereInput = {
     ...(escapedSearch ? { title: { contains: escapedSearch, mode: 'insensitive' } } : {}),
     ...(query.genre.length ? { genres: { some: { genre: { slug: { in: query.genre } } } } } : {}),

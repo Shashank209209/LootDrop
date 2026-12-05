@@ -20,6 +20,7 @@ import {
   getHistoricalLows,
   getStores,
   getTaxonomy,
+  searchGames,
   type DealQueryParams,
 } from './lib/api-client.js';
 
@@ -220,6 +221,25 @@ function Dashboard({
 
   const deals = dealsQuery.data?.data ?? [];
   const regional = useRegionalOffers(searchQuery ? deals.map((deal) => deal.gameId) : []);
+  const titleOnlySearch =
+    page === 1 &&
+    searchQuery.trim().length >= 2 &&
+    !selectedStore &&
+    !selectedGenres.length &&
+    !selectedPlatforms.length &&
+    onSale === 'all' &&
+    minPrice === undefined &&
+    maxPrice === undefined &&
+    minDiscount === undefined;
+  const relatedGames = useQuery({
+    queryKey: ['game-search', searchQuery.trim()],
+    queryFn: ({ signal }) => searchGames(searchQuery.trim(), signal),
+    enabled:
+      titleOnlySearch && dealsQuery.isSuccess && !dealsQuery.isFetching && deals.length === 0,
+    staleTime: 30_000,
+    retry: false,
+  });
+  const matches = titleOnlySearch ? (relatedGames.data?.data ?? []) : [];
   const pagination = dealsQuery.data?.pagination;
   const genres = genresQuery.data?.data ?? [];
   const platforms = platformsQuery.data?.data ?? [];
@@ -448,7 +468,25 @@ function Dashboard({
               </div>
             ) : deals.length === 0 ? (
               <div className="request-state empty-state">
-                <p>No deals match your filters.</p>
+                {matches.length ? (
+                  <>
+                    <p>
+                      Matching games with no tracked listings. Open a game to check India prices.
+                    </p>
+                    {matches.map((game) => (
+                      <Link
+                        key={game.id}
+                        className="ghost-button"
+                        to={`/games/${encodeURIComponent(game.slug)}`}
+                        state={{ returnTo }}
+                      >
+                        {game.title}
+                      </Link>
+                    ))}
+                  </>
+                ) : (
+                  <p>No deals match your filters.</p>
+                )}
                 <button type="button" className="ghost-button" onClick={resetFilters}>
                   Reset filters
                 </button>

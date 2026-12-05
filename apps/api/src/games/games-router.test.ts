@@ -88,6 +88,19 @@ afterEach(async () => {
 });
 
 describe('GET /api/v1/games/search', () => {
+  it.each([
+    ['GTA', 'Grand Theft Auto'],
+    ['gta5', 'Grand Theft Auto V'],
+    ['GTA 5 Enhanced', 'Grand Theft Auto V Enhanced'],
+  ])('expands %s into the matching catalog title', async (input, title) => {
+    const api = createTestApi();
+    const response = await api.request(`/api/v1/games/search?q=${encodeURIComponent(input)}`);
+    expect(response.status).toBe(200);
+    expect(api.gameFindMany.mock.calls[0]?.[0]).toMatchObject({
+      where: { title: { contains: title, mode: 'insensitive' } },
+    });
+  });
+
   it('ranks title prefixes first and selects a best listing within one currency', async () => {
     const api = createTestApi({
       games: vi.fn(async () => [

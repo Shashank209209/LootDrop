@@ -483,6 +483,27 @@ describe('display-only prices', () => {
 });
 
 describe('live deals dashboard', () => {
+  it('offers matching game pages when a title search has no tracked deals', async () => {
+    vi.mocked(restoreSession).mockResolvedValue(session);
+    vi.mocked(getDeals).mockResolvedValue(dealsResponse([], 1));
+    vi.mocked(searchGames).mockResolvedValue({
+      data: [
+        {
+          id: 'gta',
+          slug: 'grand-theft-auto-v-enhanced',
+          title: 'Grand Theft Auto V Enhanced',
+          bestPrice: null,
+          currency: null,
+          bestDiscountPercent: null,
+        },
+      ],
+    });
+    renderDashboard('/?q=GTA');
+    const link = await screen.findByRole('link', { name: 'Grand Theft Auto V Enhanced' });
+    expect(link.getAttribute('href')).toBe('/games/grand-theft-auto-v-enhanced');
+    expect(getRegionalOffers).not.toHaveBeenCalled();
+  });
+
   it('renders deals returned by the API', async () => {
     const { user } = renderDashboard();
     await logIn(user);

@@ -7,6 +7,7 @@ import {
   type PriceHistoryQuery,
 } from '@lootdrop/contracts';
 import { Router, type Request, type Response } from 'express';
+import { catalogSearchTitle } from '../pricing/catalog-search.js';
 import { moneyNumber } from '../pricing/deal-serialization.js';
 import { gameMetadataSelect, serializeGameMetadata } from './game-metadata.js';
 
@@ -108,9 +109,10 @@ export function createGamesRouter(database: GamesDatabase): Router {
     }
 
     const query = parsed.data as GameSearchQuery;
+    const title = catalogSearchTitle(query.q);
     try {
       const games = await database.game.findMany({
-        where: { title: { contains: escapeLike(query.q), mode: 'insensitive' } },
+        where: { title: { contains: escapeLike(title), mode: 'insensitive' } },
         orderBy: [{ title: 'asc' }, { id: 'asc' }],
         select: {
           id: true,
@@ -128,7 +130,7 @@ export function createGamesRouter(database: GamesDatabase): Router {
         },
       });
 
-      const prefix = query.q.toLocaleLowerCase();
+      const prefix = title.toLocaleLowerCase();
       const results = games
         .map((game) => {
           const currency = [...new Set(game.listings.map((listing) => listing.currency))].sort(
