@@ -19,7 +19,7 @@
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.92.0",
     "react-router-dom": "^7.18.7",
-    "recharts": "^2.15.0",
+    "recharts": "^3.11.3",
     "zod": "^3.24.1"
   },
   "devDependencies": {
